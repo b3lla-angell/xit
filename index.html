@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Galaxy Panel Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #ff003c;
+            --primary-glow: rgba(255, 0, 60, 0.5);
+            --bg-dark: #050102;
+            --panel-bg: rgba(10, 3, 4, 0.85);
+            --card-bg: rgba(25, 8, 10, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Rajdhani', sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Fundo Galaxy Animado */
+        #galaxy-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #200307 0%, #050102 70%);
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .nebula {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 0, 60, 0.12) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            animation: floatNebula 20s infinite linear;
+        }
+
+        /* Container Principal do Painel */
+        #main-panel {
+            width: 380px;
+            height: 620px;
+            background: var(--panel-bg);
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            box-shadow: 0 0 35px var(--primary-glow), inset 0 0 15px rgba(255, 0, 60, 0.2);
+            backdrop-filter: blur(12px);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            z-index: 999;
+        }
+
+        .panel-hidden {
+            transform: scale(0.5) translateY(100px) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Telas Internas */
+        .screen {
+            display: none;
+            flex-direction: column;
+            padding: 30px 24px;
+            height: 100%;
+            width: 100%;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        /* Elementos Visuais do Topo / Logo */
+        .brand-area {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            font-size: 55px;
+            color: var(--primary);
+            filter: drop-shadow(0 0 10px var(--primary));
+            animation: glitch 4s infinite;
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, #ff4d79);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #888;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* Inputs e Formulários */
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
+
+        .cyber-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 0, 60, 0.3);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .cyber-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(255, 0, 60, 0.4);
+        }
+
+        /* Botões */
+        .cyber-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff003c 0%, #990024 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 0, 60, 0.4);
+            transition: all 0.3s;
+        }
+
+        .cyber-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+
+        .redirect-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #8a8a8a;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.3s;
+            font-size: 14px;
+        }
+
+        .redirect-link:hover {
+            color: var(--primary);
+        }
+
+        /* Identificador de Celular */
+        .hardware-detector {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(255, 0, 60, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .hardware-detector i {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .hardware-info p {
+            font-size: 11px;
+            color: #777;
+            text-transform: uppercase;
+        }
+
+        .hardware-info h4 {
+            font-size: 14px;
+            color: #eee;
+            font-family: monospace;
+        }
+
+        /* Listagem de Funções / Toggles */
+        .functions-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 4px;
+        }
+
+        .functions-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .functions-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .function-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .function-card.active-card {
+            border-color: var(--primary);
+            background: rgba(255, 0, 60, 0.05);
+        }
+
+        .function-details h3 {
+            font-size: 16px;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .function-details p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Custom Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Botão Um Clique */
+        .one-click-master {
+            background: linear-gradient(90deg, #d31c44 0%, #ff003c 100%);
+            border: 1px solid #ff4d79;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .one-click-master i {
+            font-size: 18px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* HUD Informativo de Gestos de 4 Dedos fora do App */
+        #gesture-hint {
+            position: fixed;
+            bottom: 20px;
+            color: rgba(255,255,255,0.4);
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-align: center;
+            pointer-events: none;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10s); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        @keyframes floatNebula {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(50px, 30px) rotate(180deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="galaxy-bg">
+        <div class="nebula" style="top: 10%; left: 10%;"></div>
+        <div class="nebula" style="bottom: 10%; right: 5%; background: radial-gradient(circle, rgba(255, 0, 0, 0.08) 0%, rgba(0,0,0,0) 70%);"></div>
+    </div>
+
+    <div id="main-panel">
+        
+        <div id="screen-key" class="screen active">
+            <div class="brand-area">
+                <div class="logo-wrapper">
+                    <i class="fa-solid fa-shield-halved logo-icon"></i>
+                </div>
+                <h2 class="brand-title">Galaxy Core</h2>
+                <p class="brand-subtitle">SECURITY SYSTEM</p>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="input-group">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="text" id="key-input" class="cyber-input" placeholder="INSIRA SUA KEY DE ACESSO">
+                </div>
+
+                <button class="cyber-btn" onclick="verifyKey()">VERIFICAR CHAVE</button>
+                <div class="redirect-link" onclick="redirectToSupport()">Não tenho uma Key</div>
+            </div>
+        </div>
+
+        <div id="screen-login" class="screen">
+            <div class="brand-area">
+                <div class="logo-wrapper">
+                    <i class="fa-solid fa-user-astronaut logo-icon"></i>
+                </div>
+                <h2 class="brand-title">Identity Login</h2>
+                <p class="brand-subtitle">CONFIRME SEU PERFIL</p>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="login-input" class="cyber-input" placeholder="CONFIRME A KEY">
+                </div>
+
+                <button class="cyber-btn" onclick="processLogin()">ENTRAR NO PAINEL</button>
+            </div>
+        </div>
+
+        <div id="screen-dashboard" class="screen">
+            <div class="brand-area" style="margin-bottom: 15px;">
+                <h2 class="brand-title" style="font-size: 20px;">GALAXY SYSTEM</h2>
+                <p class="brand-subtitle" style="color: var(--primary);">ONLINE INJECTION</p>
+            </div>
+
+            <div class="hardware-detector">
+                <i class="fa-solid fa-microchip"></i>
+                <div class="hardware-info">
+                    <p>Aparelho Detectado</p>
+                    <h4 id="device-name">Carregando...</h4>
+                </div>
+            </div>
+
+            <div class="functions-list">
+                <div class="function-card">
+                    <div class="function-details">
+                        <h3>AIMBOT</h3>
+                        <p>Foco visual no alvo</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" onchange="toggleCardStyle(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="function-card">
+                    <div class="function-details">
+                        <h3>REDUZIR RECOIL</h3>
+                        <p>Estabilização inteligente</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" onchange="toggleCardStyle(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="function-card">
+                    <div class="function-details">
+                        <h3>UMP RÁPIDA</h3>
+                        <p>Otimização de rajada</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" onchange="toggleCardStyle(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="function-card">
+                    <div class="function-details">
+                        <h3>OTIMIZAR 240 FPS</h3>
+                        <p>Desbloqueio de taxa interna</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" onchange="toggleCardStyle(this)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="cyber-btn one-click-master" onclick="launchGame()">
+                <i class="fa-solid fa-bolt"></i> ABRIR FREE FIRE COM 1 CLICK
+            </button>
+        </div>
+
+    </div>
+
+    <div id="gesture-hint">Toque/Clique com 4 dedos para Abrir / Fechar</div>
+
+    <script>
+        // Criação de estrelas no background dinamicamente
+        const bg = document.getElementById('galaxy-bg');
+        for (let i = 0; i < 60; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            bg.appendChild(star);
+        }
+
+        // Identificador Simulado de Celular baseado em UserAgent
+        function detectDevice() {
+            const ua = navigator.userAgent;
+            let device = "Mobile Android Pro";
+            if (/iPhone|iPad/i.test(ua)) device = "iOS Apple Device";
+            else if (/Windows/i.test(ua)) device = "Windows Emulator PC";
+            else if (/Android/i.test(ua)) {
+                const match = ua.match(/Android\s([0-9\.]+)/);
+                device = match ? `Android SDK v${match[1]}` : "Android Engine OS";
+            }
+            document.getElementById('device-name').innerText = device;
+        }
+        detectDevice();
+
+        // Controle de Navegação de Telas
+        function changeScreen(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active');
+            document.getElementById(nextId).classList.add('active');
+        }
+
+        // Fluxo 1: Verificação da Key "01"
+        function verifyKey() {
+            const key = document.getElementById('key-input').value.trim();
+            if (key === "01") {
+                changeScreen('screen-key', 'screen-login');
+            } else {
+                alert("Acesso Negado! Certifique-se de que a chave está correta.");
+            }
+        }
+
+        // Fluxo de redirecionamento do botão "Não tenho Key"
+        function redirectToSupport() {
+            window.open('https://www.instagram.com/enxotyc?igsh=MTlpam43ZWFnMTdqdw==', '_blank');
+        }
+
+        // Fluxo 2: Login da Key "01"
+        function processLogin() {
+            const pass = document.getElementById('login-input').value.trim();
+            if (pass === "01") {
+                changeScreen('screen-login', 'screen-dashboard');
+            } else {
+                alert("Confirmação inválida!");
+            }
+        }
+
+        // Efeito Visual de ativação do card de funções
+        function toggleCardStyle(checkbox) {
+            const card = checkbox.closest('.function-card');
+            if (checkbox.checked) {
+                card.classList.add('active-card');
+            } else {
+                card.classList.remove('active-card');
+            }
+        }
+
+        // Ação de inicialização do jogo
+        function launchGame() {
+            alert("Injetando otimizações... Abrindo o Free Fire em Modo Seguro!");
+        }
+
+        /* SISTEMA DE GESTO DE 4 DEDOS (ABRIR E FECHAR)
+           Suporta eventos Touch (Telas de Celular) e emula por cliques rápidos para testes em PC.
+        */
+        const panel = document.getElementById('main-panel');
+        
+        // Detecção nativa para mobile com 4 toques síncronos
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 4) {
+                e.preventDefault();
+                panel.classList.toggle('panel-hidden');
+            }
+        });
+
+        // Emulação para computadores (Pressione a tecla "4" para simular o comando de abrir/fechar se não tiver touch)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '4') {
+                panel.classList.toggle('panel-hidden');
+            }
+        });
+    </script>
+</body>
+</html>
